@@ -4,9 +4,9 @@ CREATE OR REPLACE TABLE `techtests-496919.frd_challenge.mart_user_funnel` AS
 WITH activation_events AS (
   SELECT
     CAST(a.user_id AS INT64) AS user_id,
-    --treatment for spaces and case sensitive issues that could come from the sources
-    MAX(CASE WHEN LOWER(TRIM(a.act_type)) = 'add_flavour' THEN 1 ELSE 0 END) AS did_add_flavour,
-    MAX(CASE WHEN LOWER(TRIM(a.act_type)) = 'select_category' THEN 1 ELSE 0 END) AS did_select_category
+    --treatment for spaces that could come from the sources
+    MAX(CASE WHEN TRIM(a.act_type) = 'Add_Flavour'     THEN 1 ELSE 0 END) AS did_add_flavour,
+    MAX(CASE WHEN TRIM(a.act_type) = 'Select_Category' THEN 1 ELSE 0 END) AS did_select_category
   FROM `techtests-496919.frd_challenge.raw_activity` a
   INNER JOIN
   `techtests-496919.frd_challenge.raw_members` m
