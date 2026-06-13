@@ -40,7 +40,27 @@ activation_flags AS (
 
 --FINAL JOIN FOR MULTIPLE USAGE
 SELECT
-    --ellaborate
+    CAST(m.user_id AS INT64)                                     AS user_id,
+    PARSE_DATE('%Y-%m-%d', m.signup_date)                        AS signup_date,
+    --Date format breakdown - Not required for a Dashboard deliver, just for this analysis / answers 
+    FORMAT_DATE('%Y-%m', PARSE_DATE('%Y-%m-%d', m.signup_date))  AS signup_month,
+    EXTRACT(YEAR  FROM PARSE_DATE('%Y-%m-%d', m.signup_date))    AS signup_year,
+    EXTRACT(MONTH FROM PARSE_DATE('%Y-%m-%d', m.signup_date))    AS signup_month_num,
+    --
+    TRIM(UPPER(m.channel))                                       AS channel,
+    CAST(e.experiment_id AS INT64)                               AS experiment_id,
+    CAST(e.variant_id    AS INT64)                               AS variant_id,
+    --Relevant experiment 664 exclusive label
+    CASE
+        WHEN CAST(e.experiment_id AS INT64) = 664
+        THEN CONCAT('Variant ', e.variant_id)
+        ELSE NULL
+    END                                                          AS exp664_variant_label,
+
+    COALESCE(af.did_add_flavour,     0)                          AS did_add_flavour,
+    COALESCE(af.did_select_category, 0)                          AS did_select_category,
+    COALESCE(af.is_activated,        0)                          AS is_activated
+
 FROM
     `techtests-496919.frd_challenge.raw_members` m --main source for user grain level
 LEFT JOIN
