@@ -22,3 +22,18 @@ WITH activation_events AS (
     CAST(a.user_id AS INT64)
 
 ),
+
+--Show users filling the activation criteria
+activation_flags AS (
+    SELECT
+        user_id,
+        did_add_flavour,
+        did_select_category,
+        CASE
+            WHEN (did_add_flavour = 1 AND did_select_category = 1) THEN 1
+            ELSE 0
+            END
+        AS is_activated
+    FROM 
+        activation_events
+)
