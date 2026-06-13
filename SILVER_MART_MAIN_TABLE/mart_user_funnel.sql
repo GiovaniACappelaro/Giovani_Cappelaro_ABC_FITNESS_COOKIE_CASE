@@ -23,7 +23,7 @@ WITH activation_events AS (
 
 ),
 
---Show users filling the activation criteria
+--Show users filling the activation criteria 
 activation_flags AS (
     SELECT
         user_id,
@@ -37,3 +37,15 @@ activation_flags AS (
     FROM 
         activation_events
 )
+
+--FINAL JOIN FOR MULTIPLE USAGE
+SELECT
+    --ellaborate
+FROM
+    `techtests-496919.frd_challenge.raw_members` m --main source for user grain level
+LEFT JOIN
+    activation_flags af
+    ON CAST(m.user_id AS INT64) = CAST(af.user_id AS INT64)
+LEFT JOIN
+    `techtests-496919.frd_challenge.raw_experiment` e
+    ON CAST(m.user_id AS INT64) = CAST(e.user_id AS INT64);
